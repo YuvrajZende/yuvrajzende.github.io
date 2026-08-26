@@ -2,26 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@layer base {
+  * {
+    @apply border-ink;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  html {
+    /* Keep anchored sections clear of the fixed header.
+       No CSS scroll-behavior: it double-animates against GSAP scene snapping. */
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    background-color: theme(colors.cobalt);
+    color: theme(colors.paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid theme(colors.cobalt);
+    outline-offset: 3px;
+  }
+
+  /* Quiet light scrollbar — fine pointers only */
+  @media (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: theme(colors.paper);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgb(25 23 19 / 0.25);
+      border: 2px solid theme(colors.paper);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgb(25 23 19 / 0.45);
+    }
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@layer components {
+  /* Sweep-in underline for inline text links */
+  .link-sweep {
+    position: relative;
+  }
+  .link-sweep::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 200ms ease-out;
+  }
+  .link-sweep:hover::after,
+  .link-sweep:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  /* Masked line reveal for big display type */
+  .line-mask {
+    display: block;
+    overflow: hidden;
+  }
+
+  /* Process section stages: mobile fallback stacked list spacing */
+  .process-stage + .process-stage {
+    margin-top: 3.5rem;
   }
 }
